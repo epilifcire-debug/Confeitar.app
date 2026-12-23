@@ -27,6 +27,10 @@ Avelu: marinho #1B3157, superfície #F1F4FB, apoio #DCE3F8.
 
 ## Movimento
 - Login: transição própria "cobertura" (a calda escorre), no card e em tela cheia.
+- Abertura: o bolo se monta em cerca de 2 s, uma vez por sessão; um toque pula.
+- Montar: cobertura nova escorre sobre a antiga, recheio se estica no corte, adicionais caem.
+- Compra: produto voa até a sacola, o bolo acompanha a troca de tela, granulado no Pix confirmado.
+- GIFs tocam uma ou duas vezes e param. Tudo desliga com "reduzir movimento".
 - Sem ColorBends e sem animação em loop.
 
 ## Voz

@@ -2,10 +2,16 @@
 
 Sistema para várias confeitarias venderem bolos sob medida, salgados e doces de pronta entrega.
 
-**Status:** preview navegável (v0.1.0), aguardando aprovação de layout e tipografia. Ainda sem servidor, banco ou cobrança real.
+**Status:** preview navegável (v0.2.0), aguardando aprovação de layout e tipografia. Ainda sem servidor, banco ou cobrança real.
 
 ## Abrir o preview
 Abra `preview/index.html` no navegador. Tudo fica na memória e volta ao início ao recarregar.
+
+## Artes e movimento
+- `preview/arte/`: fotos da loja fictícia Vila Quitute, geradas por IA no Canva. Ilustrativas: loja real usa foto do próprio produto.
+- `preview/gif/`: `monta` (atualização), `forno` (na cozinha) e `caixa` (pronto). O `.png` é o quadro parado para quem pediu menos movimento.
+- `preview/motion.js`: as cenas, usadas ao vivo no app e na gravação. Para regravar, com a skill `video-motion`:
+  `python3 render.py "preview/motion/gravar.html?monta" monta.gif 480`
 
 ## Papéis
 - **Cliente:** compra sem criar conta (nome e WhatsApp).

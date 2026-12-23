@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Gravação dos GIFs</title>
+<style>body{margin:0}#q{width:640px;height:640px;background:#9E1B4A;display:grid;place-items:center;overflow:hidden}#q svg{width:640px}#q .cake{width:560px}</style>
+<div id="q"></div><script src="../cake.js"></script><script src="../motion.js"></script>
+<script>
+// render.py "motion/gravar.html?monta" gif/monta.gif 480 (cenas: monta, forno, caixa)
+const cena = ['forno', 'caixa'].find(c => location.search.includes(c)) || 'monta', B = { massa: 'Red velvet', recheios: ['Ninho', 'Geleia de morango'], deco: 'Vintage', cor: 'Rosa', add: { Cerejas: 9 } };
+window.duracao = { monta: 4.6, forno: 2.4, caixa: 2.4 }[cena]; window.pronto = Promise.resolve();
+window.seek = t => q.innerHTML = cena === 'monta' ? montaBolo(B, t) : cena === 'forno' ? cenaForno(t) : cenaCaixa(t);
+seek(0); if (!location.search.includes('render')) { const z = performance.now(); (function f(n) { seek(Math.max(0, n - z) / 1000 % duracao); requestAnimationFrame(f); })(z); }
+</script>
