@@ -1,0 +1,4 @@
+node_modules
+.env
+# fotos da cliente: repositório público, só entram com autorização
+preview/img/
