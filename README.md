@@ -21,19 +21,19 @@ Dona e Master entram com senha e Google Authenticator.
 As tabelas nascem sozinhas na subida (`db/`).
 
 ## Ligar o bot de WhatsApp
-Outra Aplicação, criada a partir do repositório `bot-whatsapp-leve` (v0.4.0 ou mais nova), com estas variáveis:
+Outra Aplicação, **sem página nem endereço, com 256 MB**, criada a partir do repositório `bot-whatsapp-leve` (v0.5.0 ou mais nova). Comando: `node --max-semi-space-size=2 --max-old-space-size=96 src/index.js`. Variáveis:
 
 | Variável do bot | Valor |
 |---|---|
 | `DATABASE_URL`, `DB_SCHEMA` | usuário `avelubot_usuario`, schema `avelubot` |
+| `SEM_WEB` | `true` |
+| `APP_DB_ROLE` | `avelu_usuario`: libera para o app só a fila e a situação |
 | `BOT_NOME` | `Avelu` |
-| `API_TOKEN` | o mesmo de `BOT_TOKEN` neste app |
 | `SEND_ENABLED` | `true` |
 | `AUTO_REPLY_ENABLED` | `false`: quem responde o cliente é a Ellen |
 | `READ_RECEIPTS` | `false`: senão o bot marca as mensagens como lidas e ela não vê |
-| `PAINEL_USUARIO`, `PAINEL_SENHA`, `SESSION_SECRET` | login do painel do bot |
 
-Usar um subdomínio próprio (ex.: `avelubot`). Neste app, preencher `BOT_URL` e `BOT_TOKEN`. O QR aparece em **Equipe › WhatsApp do bot**. O número ideal é o que já recebe os pedidos da Avelu, para tudo cair na mesma conversa.
+Neste app, `BOT_SCHEMA=avelubot`. O QR para conectar aparece em **Equipe › WhatsApp do bot**. O número ideal é o que já recebe os pedidos da Avelu, para tudo cair na mesma conversa.
 
 ## Fotos da cliente
 `public/img/` fica fora do GitHub enquanto o repositório for público (`ellen.jpg`, `caixa.jpg`, `fatia.jpg`, `fatias.jpg`). Sem elas, o app mostra desenhos e a apresentação só com texto. Fotos de produtos entram pelo painel e ficam no banco.

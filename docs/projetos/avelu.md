@@ -39,13 +39,14 @@ Papéis: visitante, cliente, cozinha, dona (Ellen), master (Eric).
 - R10. Senha provisória: 6 números, 48 h, troca obrigatória.
 
 ## Dados e permissões
-Schema `avelu` no Postgres da Shard, com usuário próprio. `docs/dados.md` lista os dados de pessoas. O bot tem o schema `avelubot` e outro usuário: um não lê o outro; a conversa é por HTTP com token.
+Schema `avelu` no Postgres da Shard, com usuário próprio. `docs/dados.md` lista os dados de pessoas. O bot tem o schema `avelubot` e outro usuário, que não lê o app. A conversa é pelo banco: o app põe mensagens em `avelubot.saida` e lê `avelubot.wa_estado`; a sessão do WhatsApp fica fora do alcance dele.
 
 ## Onde mexer
-`server.mjs`, `server/`, `db/`, `public/`, `test/`. Variáveis: `DATABASE_URL`, `DATABASE_SSL`, `DB_SCHEMA`, `APP_URL`, `APP_SECRET`, `PROXIES`, `DUAS_ETAPAS`, `MASTER_USUARIO`, `MASTER_EMAIL`, `MASTER_SENHA`, `BOT_URL`, `BOT_TOKEN`.
-No repositório `bot-whatsapp-leve`: rota que manda o código de senha sem gravar o texto e QR/situação por token.
+`server.mjs`, `server/`, `db/`, `public/`, `test/`. Variáveis: `DATABASE_URL`, `DATABASE_SSL`, `DB_SCHEMA`, `APP_URL`, `APP_SECRET`, `PROXIES`, `DUAS_ETAPAS`, `MASTER_USUARIO`, `MASTER_EMAIL`, `MASTER_SENHA`, `BOT_SCHEMA`.
+No repositório `bot-whatsapp-leve`: modo `SEM_WEB`: sem página, QR e situação no banco, código de senha apagado depois do envio.
 
 ## Decisões
+- Bot sem página (Eric, 30/12): a página só serviria para ler o QR, que já aparece no app. Roda com 256 MB em vez de 512.
 - Bot fora do app, usando o repositório `bot-whatsapp-leve` que já existe, em uma segunda Aplicação da Shard com as variáveis da Avelu. Atualizar o app não derruba o WhatsApp e não nasce outro código de bot para manter. Descartado: bot dentro do app (toda atualização reconecta) e repositório novo (cópia do mesmo código).
 - Sem framework de tela: o preview aprovado já é HTML, CSS e JS puros. Única dependência do servidor: `pg`.
 - Número do bot: o que já recebe os pedidos da Avelu, com `READ_RECEIPTS=false`.

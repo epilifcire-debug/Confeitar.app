@@ -2,16 +2,16 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { codigoTotp } from "../server/duasEtapas.mjs";
 import { diaAberto, hoje, horas, somaDias } from "../public/regras.js";
 
 const skip = !process.env.DATABASE_URL && "sem DATABASE_URL";
-const SCHEMA = "avelu_teste", PORTA = 4871, BOT = 4872, APP = `http://127.0.0.1:${PORTA}`;
-let app, bot, db, estadoBot = "enviado";
-const recebidas = [], codigos = [], log = [];
+const SCHEMA = "avelu_teste", PORTA = 4871, BOT = "avelubot_teste", APP = `http://127.0.0.1:${PORTA}`;
+let app, db;
+const log = [];
+const fila = async (onde = "true", v = []) => (await db.query(`select * from ${BOT}.saida where ${onde} order by id`, v)).rows;
 
 const cliente = (ip = "10.0.0." + Math.ceil(Math.random() * 250)) => {
   const pote = new Map();
@@ -36,17 +36,16 @@ before(async () => {
   if (skip) return;
   db = new pg.Client({ connectionString: process.env.DATABASE_URL }); await db.connect();
   await db.query(`drop schema if exists ${SCHEMA} cascade`);
-  bot = createServer((req, res) => { let b = ""; req.on("data", (d) => b += d).on("end", () => {
-    const c = JSON.parse(b || "{}"), falha = estadoBot === "cai" || req.headers.authorization !== "Bearer segredo-do-bot";
-    if (!falha) (req.url.includes("codigo") ? codigos : recebidas).push(c);
-    res.writeHead(falha ? 500 : 200, { "Content-Type": "application/json" }).end(JSON.stringify({ status: estadoBot, estado: "conectado" }));
-  }); }).listen(BOT);
-  app = spawn(process.execPath, ["server.mjs"], { env: { ...process.env, DB_SCHEMA: SCHEMA, PORT: PORTA, APP_URL: APP, APP_SECRET: "x".repeat(40), DATABASE_SSL: "false", MASTER_USUARIO: "eric", MASTER_EMAIL: "eric@exemplo.com", MASTER_SENHA: "provisoria-1", BOT_URL: `http://127.0.0.1:${BOT}`, BOT_TOKEN: "segredo-do-bot" } });
+  // as mesmas tabelas que o bot-whatsapp-leve cria
+  await db.query(`drop schema if exists ${BOT} cascade; create schema ${BOT};
+    create table ${BOT}.wa_estado (id int primary key default 1, estado text default 'aguardando_qr', numero text, qr text default '<svg/>', pedir_qr boolean not null default false, envio_ligado boolean default true); insert into ${BOT}.wa_estado default values;
+    create table ${BOT}.saida (id bigserial primary key, telefone text not null, texto text not null, chave text unique, origem text, sigiloso boolean not null default false, status text not null default 'pendente', tentativas int not null default 0, agendado_para timestamptz default now())`);
+  app = spawn(process.execPath, ["server.mjs"], { env: { ...process.env, DB_SCHEMA: SCHEMA, PORT: PORTA, APP_URL: APP, APP_SECRET: "x".repeat(40), DATABASE_SSL: "false", MASTER_USUARIO: "eric", MASTER_EMAIL: "eric@exemplo.com", MASTER_SENHA: "provisoria-1", BOT_SCHEMA: BOT } });
   for (const s of [app.stdout, app.stderr]) s.on("data", (d) => log.push(String(d)));
   assert.ok(await espera(() => fetch(APP + "/health").then((r) => r.ok, () => false)), log.join(""));
   await db.query(`set search_path to ${SCHEMA}`);
 });
-after(async () => { if (skip) return; app.kill(); bot.close(); await db.query(`drop schema if exists ${SCHEMA} cascade`); await db.end(); });
+after(async () => { if (skip) return; app.kill(); await db.query(`drop schema if exists ${SCHEMA}, ${BOT} cascade`); await db.end(); });
 
 const master = cliente(), dona = cliente(), cozinha = cliente(), marina = cliente();
 let chaveMaster, reservaMaster;
@@ -63,7 +62,9 @@ test("R8/R10: master troca a provisória, cadastra o autenticador e só então e
   const r = await master("POST", "/api/etapa/ativar", { codigo: totp(chaveMaster) });
   assert.equal(r.reserva.length, 8); reservaMaster = r.reserva;
   const m = await master("GET", "/api/master");
-  assert.equal(m.s, 200); assert.equal(m.bot.estado, "conectado");
+  assert.equal(m.s, 200); assert.equal(m.bot.qr, "<svg/>");
+  assert.equal((await master("POST", "/api/master/qr", {})).s, 200);
+  assert.equal((await db.query(`select pedir_qr from ${BOT}.wa_estado`)).rows[0].pedir_qr, true);
   const outro = cliente();
   assert.equal((await outro("POST", "/api/entrar", { login: "eric", senha: "senha-do-eric" })).etapa, "codigo");
   assert.equal((await outro("POST", "/api/etapa/confirmar", { codigo: totp(chaveMaster) })).s, 400, "o mesmo código não vale duas vezes");
@@ -129,18 +130,28 @@ test("R6: pagamento antes, na ordem, um toque de cada vez; cliente recebe os tr�
   assert.equal((await faz(cozinha, "entregar")).s, 409);
   assert.equal((await faz(cozinha, "aprontar")).s, 200);
   assert.equal((await faz(cozinha, "entregar")).s, 200);
-  assert.ok(await espera(() => recebidas.filter((m) => m.telefone === "79999991038").length >= 3), "avisos");
-  assert.deepEqual([...new Set(recebidas.filter((m) => m.telefone === "79999991038").map((m) => m.texto.split("\n")[0]))], [`*Novo pedido ${p.cod}*`, "*Em produção*", "*Pronto*"]);
+  const dela = () => fila("telefone = $1", ["79999991038"]);
+  assert.ok(await espera(async () => (await dela()).length >= 3), "avisos");
+  assert.deepEqual((await dela()).map((m) => m.texto.split("\n")[0]), [`*Novo pedido ${p.cod}*`, "*Em produção*", "*Pronto*"]);
   const lista = await cozinha("GET", "/api/painel/pedidos?etapa=3");
   assert.equal(lista.pedidos[0].cod, p.cod); assert.equal(lista.pedidos[0].zap, null, "cozinha não vê telefone");
 });
-test("R7: bot fora do ar não derruba o pedido e a mensagem fica na fila", { skip }, async () => {
-  estadoBot = "cai";
+test("R7: sem as tabelas do bot o pedido sai igual; quando ele volta a mensagem vai, e o que falhou é reenviado", { skip }, async () => {
+  await db.query(`alter table ${BOT}.saida rename to saida_fora`);
   const p = await cliente()("POST", "/api/pedidos", pedido({ evento: { formato: "5x10", sabor: "Red velvet", qtd: 80, dia }, nome: "Rafael", zap: "79999991041" }));
   assert.equal(p.s, 200, p.erro); assert.equal(p.total, null);
   const ver = async () => (await db.query("select status, tentativas from mensagens where pedido_id = $1", [p.id])).rows[0];
+  const ja = () => db.query("update mensagens set proxima_em = now() where pedido_id = $1", [p.id]);
   assert.ok(await espera(async () => (await ver()).tentativas === 1)); assert.equal((await ver()).status, "pendente");
-  estadoBot = "enviado";
+  await db.query(`alter table ${BOT}.saida_fora rename to saida`);
+  const passo = async (etapa, fn) => { await ja(); assert.equal((await dona("POST", `/api/painel/pedidos/${p.id}/reenviar`, {})).s, 200); assert.ok(await espera(fn), etapa); };
+  const dele = async () => (await fila("telefone = $1", ["79999991041"]))[0];
+  await passo("entra na fila do bot", dele);
+  await db.query(`update ${BOT}.saida set status = 'falhou' where telefone = '79999991041'`);
+  await passo("reenvia o que falhou", async () => (await dele()).status === "pendente");
+  await db.query(`update ${BOT}.saida set status = 'enviado' where telefone = '79999991041'`);
+  await passo("sabe que chegou", async () => (await ver()).status === "entregue");
+  assert.equal((await fila("telefone = $1", ["79999991041"])).length, 1);
   assert.equal((await dona("POST", `/api/painel/pedidos/${p.id}/pagar`, {})).s, 409, "evento não tem pagamento no app");
   assert.equal((await dona("POST", `/api/painel/pedidos/${p.id}/iniciar`, {})).s, 200);
 });
@@ -158,9 +169,9 @@ test("conta do cliente: junta a compra do aparelho, vê só o que é seu, códig
   const n = cliente(), nada = await n("POST", "/api/senha/pedir", { login: "nao-existe" }), sim = await n("POST", "/api/senha/pedir", { login: "marina" });
   assert.deepEqual(nada, sim);
   assert.deepEqual(await n("POST", "/api/senha/pedir", { login: "ellen" }), sim); // dona não usa WhatsApp
-  assert.ok(await espera(() => codigos.length)); assert.equal(codigos.length, 1);
-  const { codigo } = codigos[0];
-  assert.equal(JSON.stringify((await db.query("select * from codigos_senha")).rows).includes(codigo), false, "só o hash no banco");
+  assert.ok(await espera(async () => (await fila("sigiloso")).length)); const cods = await fila("sigiloso"); assert.equal(cods.length, 1);
+  const codigo = /\*(\d{6})\*/.exec(cods[0].texto)[1];
+  assert.equal(JSON.stringify((await db.query("select * from codigos_senha")).rows).includes(codigo), false, "só o hash no banco do app");
   assert.equal((await n("POST", "/api/senha/verificar", { login: "marina", codigo: "x" })).s, 400);
   assert.equal((await n("POST", "/api/senha/verificar", { login: "marina", codigo })).s, 200);
   assert.equal((await n("POST", "/api/senha/confirmar", { login: "marina", codigo, senha: "nova-senha" })).eu.usuario, "marina");
