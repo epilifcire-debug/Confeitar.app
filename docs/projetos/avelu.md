@@ -43,11 +43,12 @@ Schema `avelu` no Postgres da Shard, com usuário próprio. `docs/dados.md` list
 
 ## Onde mexer
 `server.mjs`, `server/`, `db/`, `public/`, `test/`. Variáveis: `DATABASE_URL`, `DATABASE_SSL`, `DB_SCHEMA`, `APP_URL`, `APP_SECRET`, `PROXIES`, `DUAS_ETAPAS`, `MASTER_USUARIO`, `MASTER_EMAIL`, `MASTER_SENHA`, `BOT_SCHEMA`.
-No repositório `bot-whatsapp-leve`: modo `SEM_WEB`: sem página, QR e situação no banco, código de senha apagado depois do envio.
+No repositório `bot-avelu`: modo `SEM_WEB`: sem página, QR e situação no banco, código de senha apagado depois do envio.
 
 ## Decisões
 - Bot sem página (Eric, 30/12): a página só serviria para ler o QR, que já aparece no app. Roda com 256 MB em vez de 512.
-- Bot fora do app, usando o repositório `bot-whatsapp-leve` que já existe, em uma segunda Aplicação da Shard com as variáveis da Avelu. Atualizar o app não derruba o WhatsApp e não nasce outro código de bot para manter. Descartado: bot dentro do app (toda atualização reconecta) e repositório novo (cópia do mesmo código).
+- Bot em repositório próprio, `bot-avelu` (Eric, 30/12), copiado do modelo `bot-whatsapp-leve` e sem o painel. Correção no modelo precisa ser levada para lá.
+- Antes disso: bot fora do app, usando o repositório `bot-whatsapp-leve` que já existe, em uma segunda Aplicação da Shard com as variáveis da Avelu. Atualizar o app não derruba o WhatsApp e não nasce outro código de bot para manter. Descartado: bot dentro do app (toda atualização reconecta) e repositório novo (cópia do mesmo código).
 - Sem framework de tela: o preview aprovado já é HTML, CSS e JS puros. Única dependência do servidor: `pg`.
 - Número do bot: o que já recebe os pedidos da Avelu, com `READ_RECEIPTS=false`.
 - Login, duas etapas e recuperação seguem `tecnica-gestao/server` (repositório `epilifcire-debug/tecnica-gestao`) e `skills/recuperar-senha`.

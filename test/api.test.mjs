@@ -36,7 +36,7 @@ before(async () => {
   if (skip) return;
   db = new pg.Client({ connectionString: process.env.DATABASE_URL }); await db.connect();
   await db.query(`drop schema if exists ${SCHEMA} cascade`);
-  // as mesmas tabelas que o bot-whatsapp-leve cria
+  // as mesmas tabelas que o bot-avelu cria
   await db.query(`drop schema if exists ${BOT} cascade; create schema ${BOT};
     create table ${BOT}.wa_estado (id int primary key default 1, estado text default 'aguardando_qr', numero text, qr text default '<svg/>', pedir_qr boolean not null default false, envio_ligado boolean default true); insert into ${BOT}.wa_estado default values;
     create table ${BOT}.saida (id bigserial primary key, telefone text not null, texto text not null, chave text unique, origem text, sigiloso boolean not null default false, status text not null default 'pendente', tentativas int not null default 0, agendado_para timestamptz default now())`);

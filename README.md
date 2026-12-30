@@ -21,17 +21,7 @@ Dona e Master entram com senha e Google Authenticator.
 As tabelas nascem sozinhas na subida (`db/`).
 
 ## Ligar o bot de WhatsApp
-Outra Aplicação, **sem página nem endereço, com 256 MB**, criada a partir do repositório `bot-whatsapp-leve` (v0.5.0 ou mais nova). Comando: `node --max-semi-space-size=2 --max-old-space-size=96 src/index.js`. Variáveis:
-
-| Variável do bot | Valor |
-|---|---|
-| `DATABASE_URL`, `DB_SCHEMA` | usuário `ID_DO_BANCO.avelubot_usuario`, schema `avelubot` |
-| `SEM_WEB` | `true` |
-| `APP_DB_ROLE` | `ID_DO_BANCO.avelu_usuario`: libera para o app só a fila e a situação |
-| `BOT_NOME` | `Avelu` |
-| `SEND_ENABLED` | `true` |
-| `AUTO_REPLY_ENABLED` | `false`: quem responde o cliente é a Ellen |
-| `READ_RECEIPTS` | `false`: senão o bot marca as mensagens como lidas e ela não vê |
+O bot fica no repositório `bot-avelu`: outra Aplicação na Shard, sem página nem endereço, com 256 MB. O `.shardcloud` e o `.env.example` de lá já trazem comando e variáveis.
 
 Neste app, `BOT_SCHEMA=avelubot`. O QR para conectar aparece em **Equipe › WhatsApp do bot**. O número ideal é o que já recebe os pedidos da Avelu, para tudo cair na mesma conversa.
 

@@ -1,4 +1,4 @@
-// O bot de WhatsApp (repositório bot-whatsapp-leve) não tem página: a conversa é pelo banco, no espaço dele.
+// O bot de WhatsApp (repositório bot-avelu) não tem página: a conversa é pelo banco, no espaço dele.
 // Este app só põe mensagem na fila e lê a situação. O app funciona igual com o bot fora do ar.
 import { q } from "./db.mjs";
 import { log } from "./http.mjs";
