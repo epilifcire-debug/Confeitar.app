@@ -13,7 +13,7 @@ O preview antigo do Confeitar.app (várias confeitarias) continua em `preview/`.
 Dona e Master entram com senha e Google Authenticator.
 
 ## Publicar na Shard Cloud
-1. Rodar `docs/banco-shard.sql` no banco, com duas senhas novas.
+1. Rodar `docs/banco-shard.sql` no banco, com o id do banco e duas senhas novas.
 2. Criar a Aplicação deste repositório, branch `main` (o `.shardcloud` já traz 512 MB, comando e subdomínio) e colar as variáveis do `.env.example`.
 3. Abrir o app, entrar com `MASTER_USUARIO` e `MASTER_SENHA`, trocar a senha, cadastrar o autenticador e **guardar os 8 códigos de reserva**.
 4. Em Equipe, criar o acesso da Ellen. Em Loja, preencher WhatsApp, preços e taxa: até lá o app mostra "A combinar".
@@ -25,9 +25,9 @@ Outra Aplicação, **sem página nem endereço, com 256 MB**, criada a partir do
 
 | Variável do bot | Valor |
 |---|---|
-| `DATABASE_URL`, `DB_SCHEMA` | usuário `avelubot_usuario`, schema `avelubot` |
+| `DATABASE_URL`, `DB_SCHEMA` | usuário `ID_DO_BANCO.avelubot_usuario`, schema `avelubot` |
 | `SEM_WEB` | `true` |
-| `APP_DB_ROLE` | `avelu_usuario`: libera para o app só a fila e a situação |
+| `APP_DB_ROLE` | `ID_DO_BANCO.avelu_usuario`: libera para o app só a fila e a situação |
 | `BOT_NOME` | `Avelu` |
 | `SEND_ENABLED` | `true` |
 | `AUTO_REPLY_ENABLED` | `false`: quem responde o cliente é a Ellen |
