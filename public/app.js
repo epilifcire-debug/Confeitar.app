@@ -202,8 +202,10 @@ function navega() {
   return busca();
 }
 addEventListener('hashchange', navega);
-const troca = m => M.asas($('.card'), () => { S.login = m; S.erros = {}; S.falha = ''; S.d.chave = null; pinta(); $('#flogin input')?.focus({ preventScroll: true }); if (m === 'cadastrar') chave2(); });
-async function chave2() { try { S.d.chave = await api('POST', 'etapa/iniciar', {}); } catch (e) { S.falha = e.message; } if (rota() === 'entrar' && S.login === 'cadastrar') pinta(); }
+const pc = () => matchMedia('(min-width:801px)').matches;
+// No computador as asas cobrem a tela toda; no celular, só o card
+const troca = m => M.asas(pc() ? null : $('.card'), async () => { S.login = m; S.erros = {}; S.falha = ''; S.d.chave = null; pinta(); if (m === 'cadastrar') await Promise.race([chave2(), new Promise(ok => setTimeout(ok, 2500))]); $('#flogin input')?.focus({ preventScroll: true }); });
+async function chave2() { try { S.d.chave = await api('POST', 'etapa/iniciar', {}); } catch (e) { S.falha = e.message; } if (rota() === 'entrar' && S.login === 'cadastrar') { pinta(); if (pc()) $('#otp')?.focus({ preventScroll: true }); } }
 /** Depois da senha: entra, ou mostra o que ainda falta. */
 async function segue(r) {
   if (r.etapa) return troca({ codigo: 'etapa', cadastrar: 'cadastrar', trocar: 'trocar' }[r.etapa]);

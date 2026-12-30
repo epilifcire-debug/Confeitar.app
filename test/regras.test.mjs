@@ -29,3 +29,8 @@ test("nomes do cardápio são os mesmos no desenho do bolo", () => {
   const c = vm.runInNewContext(readFileSync(new URL("../public/cake.js", import.meta.url), "utf8") + ";JSON.stringify([Object.keys(MASSAS), Object.keys(RECHEIOS), Object.keys(CORES)])");
   assert.deepEqual(JSON.parse(c), [r.MASSAS, [...r.RECHEIOS, ...r.PREMIUM], r.CORES]);
 });
+
+test('campo do código fica por cima das casinhas, para o clique do mouse chegar nele', async () => {
+  const css = (await import('node:fs')).readFileSync(new URL('../public/otp.css', import.meta.url), 'utf8');
+  assert.match(css.match(/\.otp-input \{[^}]*\}/)[0], /z-index: 1/);
+});

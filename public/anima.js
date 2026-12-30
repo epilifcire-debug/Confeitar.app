@@ -4,15 +4,16 @@ export const calmo = () => matchMedia('(prefers-reduced-motion:reduce)').matches
 
 // Transição do app: duas asas se abrem do centro, cobrem tudo e recolhem para os lados.
 let escorrendo = false;
+const dorme = ms => new Promise(ok => setTimeout(ok, ms));
 export const cobrindo = () => escorrendo;
 export async function asas(alvo, meio) {
-  if (escorrendo) return; if (calmo()) return meio();
+  if (escorrendo || calmo()) return meio();
   escorrendo = true; const e = document.createElement('div'); e.className = 'asas voando' + (alvo ? '' : ' tela'); e.setAttribute('aria-hidden', 'true'); e.innerHTML = `<i></i><i></i><b>${borboleta()}</b>`; (alvo || document.body).append(e);
   const [l, r, b] = e.children, o = { duration: alvo ? 420 : 560, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }, abre = { transform: 'scaleX(1)', borderRadius: '0%' }, fecha = { transform: 'scaleX(0)', borderRadius: '50%' };
-  const meia = (x, k, og) => { x.style.transformOrigin = og; return x.animate(k, o).finished; };
-  b.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], o); await Promise.all([meia(l, [fecha, abre], 'right'), meia(r, [fecha, abre], 'left')]);
-  await meio(); if (alvo) $('.card').append(e); await new Promise(ok => setTimeout(ok, alvo ? 80 : 260));
-  b.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'translateY(-120px) scale(.7)', opacity: 0 }], o); await Promise.all([meia(l, [abre, fecha], 'left'), meia(r, [abre, fecha], 'right')]); e.remove(); escorrendo = false;
+  const meia = (x, k, og) => { x.style.transformOrigin = og; return Promise.race([x.animate(k, o).finished, dorme(o.duration + 300)]).catch(() => {}); }; // com o app em segundo plano a animação pode nunca avisar que terminou
+  try { b.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], o); await Promise.all([meia(l, [fecha, abre], 'right'), meia(r, [fecha, abre], 'left')]);
+  await meio(); if (alvo) $('.card').append(e); await dorme(alvo ? 80 : 260);
+  b.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'translateY(-120px) scale(.7)', opacity: 0 }], o); await Promise.all([meia(l, [abre, fecha], 'left'), meia(r, [abre, fecha], 'right')]); } finally { e.remove(); escorrendo = false; }
 }
 
 // Voo da borboleta: pontos em larguras dela, contados do lugar de pouso [0, 0]

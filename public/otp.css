@@ -15,7 +15,8 @@
   --otp-erro-fundo: #45061f; --otp-erro-texto: #ff86b0;
 }
 .otp { position: relative; display: flex; justify-content: center; gap: 8px; height: 56px; align-items: center; }
-.otp-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; border: 0; background: transparent; color: transparent; caret-color: transparent; }
+/* z-index: o campo invisível fica por cima das casinhas, senão elas seguram o clique do mouse */
+.otp-input { position: absolute; inset: 0; z-index: 1; cursor: text; width: 100%; height: 100%; opacity: 0; font-size: 16px; border: 0; background: transparent; color: transparent; caret-color: transparent; }
 .otp-caixa {
   --tam: 44px;
   position: relative; display: grid; place-items: center; width: var(--tam); height: 52px; flex: 0 0 auto;
