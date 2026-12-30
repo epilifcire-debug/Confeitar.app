@@ -1,0 +1,7 @@
+DISPLAY_NAME=Avelu
+DESCRIPTION=App da Avelu: monte o bolo e finalize pelo WhatsApp (PWA)
+LANGUAGE=node
+VERSION=recommended
+MEMORY=512
+SUBDOMAIN=avelu
+CUSTOM_COMMAND=node --max-semi-space-size=2 server.mjs
