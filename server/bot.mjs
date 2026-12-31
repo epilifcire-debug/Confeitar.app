@@ -14,7 +14,10 @@ export const mandarCodigo = async (telefone, codigo) => {
 export const novoQr = () => q(`update ${BOT}.wa_estado set pedir_qr = true`);
 export async function situacaoBot() {
   if (!BOT) return { estado: "nao_configurado" };
-  try { return (await q(`select estado, numero, qr, envio_ligado from ${BOT}.wa_estado`)).rows[0]; } catch { return { estado: "fora_do_ar" }; } // o bot ainda não subiu nenhuma vez
+  try {
+    const { vivo, ...b } = (await q(`select estado, numero, qr, envio_ligado, atualizado_em > now() - interval '90 seconds' as vivo from ${BOT}.wa_estado`)).rows[0];
+    return vivo ? b : { estado: "fora_do_ar" }; // o bot dá sinal a cada 30 s; sem sinal, o QR guardado já venceu
+  } catch { return { estado: "fora_do_ar" }; } // o bot ainda não subiu nenhuma vez
 }
 
 const oQue = (p) => p.bolo ? "bolo" : "pedido";

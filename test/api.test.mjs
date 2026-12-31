@@ -38,7 +38,7 @@ before(async () => {
   await db.query(`drop schema if exists ${SCHEMA} cascade`);
   // as mesmas tabelas que o bot-avelu cria
   await db.query(`drop schema if exists ${BOT} cascade; create schema ${BOT};
-    create table ${BOT}.wa_estado (id int primary key default 1, estado text default 'aguardando_qr', numero text, qr text default '<svg/>', pedir_qr boolean not null default false, envio_ligado boolean default true); insert into ${BOT}.wa_estado default values;
+    create table ${BOT}.wa_estado (id int primary key default 1, estado text default 'aguardando_qr', numero text, qr text default '<svg/>', pedir_qr boolean not null default false, envio_ligado boolean default true, atualizado_em timestamptz not null default now()); insert into ${BOT}.wa_estado default values;
     create table ${BOT}.saida (id bigserial primary key, telefone text not null, texto text not null, chave text unique, origem text, sigiloso boolean not null default false, status text not null default 'pendente', tentativas int not null default 0, agendado_para timestamptz default now())`);
   app = spawn(process.execPath, ["server.mjs"], { env: { ...process.env, DB_SCHEMA: SCHEMA, PORT: PORTA, APP_URL: APP, APP_SECRET: "x".repeat(40), DATABASE_SSL: "false", MASTER_USUARIO: "eric", MASTER_EMAIL: "eric@exemplo.com", MASTER_SENHA: "provisoria-1", BOT_SCHEMA: BOT } });
   for (const s of [app.stdout, app.stderr]) s.on("data", (d) => log.push(String(d)));
@@ -63,6 +63,8 @@ test("R8/R10: master troca a provisória, cadastra o autenticador e só então e
   assert.equal(r.reserva.length, 8); reservaMaster = r.reserva;
   const m = await master("GET", "/api/master");
   assert.equal(m.s, 200); assert.equal(m.bot.qr, "<svg/>");
+  await db.query(`update ${BOT}.wa_estado set atualizado_em = now() - interval '5 minutes'`);
+  assert.deepEqual((await master("GET", "/api/master")).bot, { estado: "fora_do_ar" }, "bot sem sinal: QR velho não aparece");
   assert.equal((await master("POST", "/api/master/qr", {})).s, 200);
   assert.equal((await db.query(`select pedir_qr from ${BOT}.wa_estado`)).rows[0].pedir_qr, true);
   const outro = cliente();
