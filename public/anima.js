@@ -2,18 +2,46 @@
 const $ = s => document.querySelector(s);
 export const calmo = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-// Transição do app: duas asas se abrem do centro, cobrem tudo e recolhem para os lados.
+// Troca dentro do login: duas asas se abrem do centro, cobrem o card e recolhem para os lados.
 let escorrendo = false;
 const dorme = ms => new Promise(ok => setTimeout(ok, ms));
 export const cobrindo = () => escorrendo;
 export async function asas(alvo, meio) {
   if (escorrendo || calmo()) return meio();
-  escorrendo = true; const e = document.createElement('div'); e.className = 'asas voando' + (alvo ? '' : ' tela'); e.setAttribute('aria-hidden', 'true'); e.innerHTML = `<i></i><i></i><b>${borboleta()}</b>`; (alvo || document.body).append(e);
-  const [l, r, b] = e.children, o = { duration: alvo ? 420 : 560, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }, abre = { transform: 'scaleX(1)', borderRadius: '0%' }, fecha = { transform: 'scaleX(0)', borderRadius: '50%' };
+  escorrendo = true; const e = document.createElement('div'); e.className = 'asas voando'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = `<i></i><i></i><b>${borboleta()}</b>`; alvo.append(e);
+  const [l, r, b] = e.children, o = { duration: 420, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }, abre = { transform: 'scaleX(1)', borderRadius: '0%' }, fecha = { transform: 'scaleX(0)', borderRadius: '50%' };
   const meia = (x, k, og) => { x.style.transformOrigin = og; return Promise.race([x.animate(k, o).finished, dorme(o.duration + 300)]).catch(() => {}); }; // com o app em segundo plano a animação pode nunca avisar que terminou
   try { b.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], o); await Promise.all([meia(l, [fecha, abre], 'right'), meia(r, [fecha, abre], 'left')]);
-  await meio(); if (alvo) $('.card').append(e); await dorme(alvo ? 80 : 260);
+  await meio(); $('.card').append(e); await dorme(80);
   b.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'translateY(-120px) scale(.7)', opacity: 0 }], o); await Promise.all([meia(l, [abre, fecha], 'left'), meia(r, [abre, fecha], 'right')]); } finally { e.remove(); escorrendo = false; }
+}
+
+// Entrada do painel ("Pouso"): o azul do card cobre a tela e pousa como a faixa do painel; a borboleta vai junto.
+const MACIO = 'cubic-bezier(.2,.7,.2,1)', CHEIO = 'inset(0px 0px 0px 0px round 0px)';
+const move = (x, k, ms, easing = 'cubic-bezier(.65,0,.2,1)') => Promise.race([x.animate(k, { duration: ms, easing, fill: 'both' }).finished, dorme(ms + 300)]).catch(() => {});
+const camada = c => { const e = document.createElement('div'); e.className = c; e.setAttribute('aria-hidden', 'true'); document.body.append(e); return e; };
+const recorte = (r, raio) => `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px round ${raio})`;
+function guia(r) { // borboleta solta por cima da tela, medida a partir da que está na página
+  const g = camada('guia voando'), W = r.width, H = r.height; g.innerHTML = borboleta(); g.style.width = W + 'px';
+  const em = (x, y, k, giro = 0) => `translate(${x}px,${y}px) rotate(${giro}deg) scale(${k})`, de = q => [q.left + q.width / 2 - W / 2, q.top + q.height / 2 - H / 2, q.width / W];
+  return { g, em, de, meio: [innerWidth / 2 - W / 2, innerHeight / 2 - H / 2] };
+}
+async function pousar(vela, { g, em, de }, [x, y, k, giro]) {
+  const ola = $('.ola'), casa = $('#borbo'); if (!ola || !casa) return void await Promise.all([move(vela, { opacity: [1, 0] }, 300), move(g, { opacity: [1, 0] }, 300)]);
+  const sobe = (e, delay, dy = 16) => e.animate([{ opacity: 0, transform: `translateY(${dy}px)` }, { opacity: 1, transform: 'none' }], { duration: 440, delay, easing: MACIO, fill: 'backwards' });
+  document.querySelectorAll('.menu .it,.menu .marca').forEach((e, i) => sobe(e, 260 + i * 35, 8)); document.querySelectorAll('.tit-painel,.area .cats,.ped,.area .reg').forEach((e, i) => sobe(e, 380 + Math.min(i, 8) * 80)); document.querySelectorAll('.ola h1,.ola p').forEach((e, i) => sobe(e, 640 + i * 70, 12));
+  casa.style.visibility = 'hidden'; const p = de(casa.getBoundingClientRect());
+  await Promise.all([move(vela, { clipPath: [CHEIO, recorte(ola.getBoundingClientRect(), '18px')] }, 700).then(() => vela.remove()),
+    move(g, [{ transform: em(x, y, k, giro) }, { transform: em((x + p[0]) / 2, Math.min(y, p[1]) - 10 + (y - p[1]) * .25, (k + p[2]) / 2, 14), offset: .5 }, { transform: em(...p) }], 900, 'cubic-bezier(.45,0,.2,1)')]);
+}
+export async function pouso(meio) {
+  const lado = $('.tela-login .lado'), b = $('#borbo'); if (escorrendo || calmo() || !lado || !b) return meio();
+  escorrendo = true; const vela = camada('vela'), v = guia(b.getBoundingClientRect()), alto = [...v.meio, 1.15, 6];
+  try {
+    const de = v.em(...v.de(b.getBoundingClientRect())); b.style.visibility = 'hidden';
+    await Promise.all([move(vela, { clipPath: [recorte(lado.getBoundingClientRect(), getComputedStyle(lado).borderRadius), CHEIO] }, 560), move(v.g, { transform: [de, v.em(...alto)] }, 560)]);
+    await meio(); await pousar(vela, v, alto);
+  } finally { vela.remove(); v.g.remove(); const c = $('#borbo'); if (c) c.style.visibility = ''; escorrendo = false; }
 }
 
 // Voo da borboleta: pontos em larguras dela, contados do lugar de pouso [0, 0]
@@ -32,10 +60,10 @@ export function poDeFada() {
   const mede = () => { k = Math.min(2, devicePixelRatio || 1); c.width = innerWidth * k; c.height = innerHeight * k; }; mede(); addEventListener('resize', mede);
   (function quadro(n) {
     const dt = Math.min(.05, (n - antes) / 1000), dy = rola - scrollY; antes = n; rola = scrollY;
-    document.querySelectorAll('#borbo,.ela,.voa .voando,.revoa').forEach(e => {
+    document.querySelectorAll('#borbo,.ela,.voa .voando,.revoa,.guia').forEach(e => {
       if (e.style.visibility === 'hidden') return; const r = e.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || !r.width) return;
       const voando = e.classList.contains('voando');
-      const taxa = e.classList.contains('revoa') ? 9 : voando ? 85 : 15, cor = e.closest(voando ? '.heroi,.abre,.lado' : '.heroi,.abre,.lado,.ola') ? escuro : claro;
+      const taxa = e.classList.contains('revoa') ? 9 : voando ? 85 : 15, cor = e.closest(voando ? '.heroi,.abre,.lado,.guia' : '.heroi,.abre,.lado,.ola') ? escuro : claro;
       for (let q = taxa * dt; q > Math.random() && P.length < 420; q--) { const l = 1.1 + Math.random() * 1.3; P.push({ x: r.left + r.width * (.12 + Math.random() * .76), y: r.top + r.height * (.25 + Math.random() * .6), vx: (Math.random() - .5) * 26, vy: 6 + Math.random() * 20, t: 0, l, s: Math.min(1.15, .55 + r.width / 260) * (5 + Math.random() ** 2 * 15), f: Math.random() * 6.3, w: 7 + Math.random() * 8, i: cor[Math.random() * 2 | 0] }); }
     });
     x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, innerWidth, innerHeight);
@@ -47,7 +75,7 @@ export const chega = () => voo($('#borbo'), [[3.4, -1.6], [1.4, .2], [.6, -1], [
 
 // Entrada do painel: ela sai do centro (onde as asas se abriram), sobrevoa os pedidos e pousa na saudação
 export function entraPainel() {
-  const el = $('#borbo'); if (!el || calmo()) return; const base = escorrendo ? 480 : 80, sobe = (x, atraso, y = 18) => x.animate([{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: 'none' }], { duration: 420, delay: base + atraso, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards' });
+  const el = $('#borbo'); if (!el || calmo() || escorrendo || abrindo()) return; const base = 80, sobe = (x, atraso, y = 18) => x.animate([{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: 'none' }], { duration: 420, delay: base + atraso, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards' });
   sobe($('.ola'), 0, -26); document.querySelectorAll('.ola h1,.ola p').forEach((x, i) => sobe(x, 260 + i * 130)); document.querySelectorAll('.menu .it').forEach((x, i) => sobe(x, i * 60, 10));
   document.querySelectorAll('.tit-painel,.area .cats,.ped,.area .reg').forEach((x, i) => sobe(x, 420 + i * 110));
   el.style.visibility = 'hidden';
@@ -95,10 +123,11 @@ export function revoada(quantas = 14) {
     e.animate([0, .25, .5, .75, 1].map((p, k) => ({ transform: `translate(${x + d * p + (k % 2 ? 40 : -40)}px,${innerHeight + 40 - (innerHeight + 160) * p}px) rotate(${(k % 2 ? 1 : -1) * 16}deg)` })), { duration: 2200 + Math.random() * 1300, delay: Math.random() * 500, easing: 'linear', fill: 'both' }).finished.then(() => e.remove()); }
 }
 
-// Quem já entrou abre o app com as mesmas asas do login. Rápido (menos de 300 ms), a camada nem aparece.
-export function abreApp() {
-  const e = $('#abertura'); if (!e) return; const [l, r] = e.querySelectorAll('i'), visivel = document.documentElement.classList.contains('logado') && getComputedStyle(e).visibility === 'visible';
-  if (!visivel || calmo()) return e.remove();
-  const o = { duration: 560, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }, k = [{ transform: 'scaleX(1)', borderRadius: '0%' }, { transform: 'scaleX(0)', borderRadius: '50%' }];
-  e.style.pointerEvents = 'none'; e.querySelector('div').animate({ opacity: 0 }, { duration: 250, fill: 'forwards' }); l.animate(k, o); r.animate(k, o).finished.then(() => e.remove());
+// Quem já entrou abre o app com o mesmo pouso do login. Rápido (menos de 300 ms), a camada nem aparece.
+const abrindo = () => { const e = $('#abertura'); return !!e && document.documentElement.classList.contains('logado') && getComputedStyle(e).visibility === 'visible'; };
+export async function abreApp() {
+  const e = $('#abertura'); if (!e) return; if (!abrindo() || calmo()) return e.remove();
+  const r = e.querySelector('img').getBoundingClientRect(), v = guia(r), de = v.de(r);
+  escorrendo = true; e.style.pointerEvents = 'none'; e.querySelector('div').style.visibility = 'hidden';
+  try { await pousar(e, v, [...de, 0]); } finally { e.remove(); v.g.remove(); const c = $('#borbo'); if (c) c.style.visibility = ''; escorrendo = false; }
 }

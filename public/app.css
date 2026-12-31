@@ -52,7 +52,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;ba
 .pousa{position:absolute;left:16%;top:-4%;width:27%;z-index:3;pointer-events:none;will-change:transform}.pousa .bf{rotate:-13deg}
 .poeira{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:85}
 .revoa{position:fixed;z-index:78;pointer-events:none;left:0;top:0}
-.asas{position:absolute;inset:0;z-index:60;pointer-events:none;overflow:hidden;border-radius:inherit;--ouro:var(--luz);--asa:#FFFFFF14}.asas.tela{position:fixed}.asas i{position:absolute;top:0;bottom:0;width:50.5%;background:linear-gradient(90deg,#2C2C86,#000040 85%)}.asas i:nth-child(1){left:0;border-left:5px solid var(--luz)}.asas i:nth-child(2){right:0;background:linear-gradient(270deg,#2C2C86,#000040 85%);border-right:5px solid var(--luz)}.asas b{position:absolute;left:50%;top:50%;width:min(150px,40%);translate:-50% -50%}
+.vela{position:fixed;inset:0;z-index:90;background:#000040;pointer-events:none;will-change:clip-path}.guia{position:fixed;left:0;top:0;z-index:101;pointer-events:none;will-change:transform;--ouro:var(--luz);--asa:#FFFFFF40}
+.asas{position:absolute;inset:0;z-index:60;pointer-events:none;overflow:hidden;border-radius:inherit;--ouro:var(--luz);--asa:#FFFFFF14}.asas i{position:absolute;top:0;bottom:0;width:50.5%;background:linear-gradient(90deg,#2C2C86,#000040 85%)}.asas i:nth-child(1){left:0;border-left:5px solid var(--luz)}.asas i:nth-child(2){right:0;background:linear-gradient(270deg,#2C2C86,#000040 85%);border-right:5px solid var(--luz)}.asas b{position:absolute;left:50%;top:50%;width:min(150px,40%);translate:-50% -50%}
 .palco .pousa{--ouro:#A87A35;--asa:#FFFFFFD9;width:30%;top:0}.btn{text-align:center}.combo .btn{padding:8px 10px}
 @media(max-width:800px){.palco .pousa{width:23%;left:18%;top:2%}.palco .pousa .bf{stroke-width:1.8}}
 .logo-cheia{width:min(330px,70%);display:grid;justify-items:center}.logo-cheia #borbo{width:58%;margin-bottom:30px}.logo-cheia .palavra{width:100%}.logo-cheia b,.abre small b{font-weight:600}.logo-cheia small{font-weight:400;font-size:15px;letter-spacing:.24em;margin:20px 0 0 .24em;white-space:nowrap}
@@ -111,9 +112,8 @@ a.btn{text-decoration:none}
 .espera{display:grid;gap:14px;margin:26px 0}.espera i{height:86px;border-radius:14px;background:var(--sup);animation:pulsa 1.4s ease-in-out infinite}@keyframes pulsa{50%{opacity:.5}}
 .parado{color:#A3122B;font-weight:500;font-size:14px}.linhas{display:flex;flex-wrap:wrap;gap:0 18px}
 .sobre.sem-foto{grid-template-columns:minmax(0,1fr)}.evento .foto.sem-foto{background:none;display:grid;place-items:center}.evento .foto.sem-foto svg{width:60%}
-/* abertura de quem já entrou: as mesmas asas do login */
-#abertura{display:none}.logado #abertura{display:block;position:fixed;inset:0;z-index:100;overflow:hidden;visibility:hidden;animation:aparece 0s .3s forwards}
-#abertura i{position:absolute;top:0;bottom:0;width:50.5%;background:linear-gradient(90deg,#2C2C86,#000040 85%)}#abertura i:nth-of-type(1){left:0;transform-origin:left;border-left:5px solid var(--luz)}#abertura i:nth-of-type(2){right:0;transform-origin:right;background:linear-gradient(270deg,#2C2C86,#000040 85%);border-right:5px solid var(--luz)}
+/* abertura de quem já entrou: o mesmo pouso do login */
+#abertura{display:none}.logado #abertura{display:block;position:fixed;inset:0;z-index:100;overflow:hidden;background:#000040;visibility:hidden;animation:aparece 0s .3s forwards}
 #abertura div{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;color:#fff;text-align:center}#abertura img{width:130px;animation:pulsa 1.6s ease-in-out infinite}#abertura p{visibility:hidden;animation:aparece 0s 10s forwards}#abertura a{color:#fff;display:inline-block;padding:12px}
 @keyframes aparece{to{visibility:visible}}
 @media (prefers-reduced-motion:reduce){.logado #abertura{animation:aparece 0s .3s forwards!important}#abertura p{animation:aparece 0s 10s forwards!important}}

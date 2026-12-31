@@ -209,7 +209,7 @@ async function chave2() { try { S.d.chave = await api('POST', 'etapa/iniciar', {
 async function segue(r) {
   if (r.etapa) return troca({ codigo: 'etapa', cadastrar: 'cadastrar', trocar: 'trocar' }[r.etapa]);
   S.eu = r.eu; S.login = 'entrar'; S.rec = S.codigo = ''; S.d = {}; if (S.eu.papel === 'cliente') S.acessos = [];
-  await M.asas(null, async () => { await inicio().catch(() => {}); const v = S.volta && precisa(S.volta) === false && !equipe() ? S.volta : casa(); S.volta = ''; history.replaceState(null, '', '#' + v); await navega(); });
+  await M.pouso(async () => { await inicio().catch(() => {}); const v = S.volta && precisa(S.volta) === false && !equipe() ? S.volta : casa(); S.volta = ''; history.replaceState(null, '', '#' + v); await navega(); });
 }
 
 // ---- avisos de pedido novo com o app aberto
@@ -219,7 +219,7 @@ function empurra(para, tit, txt, vai, ms = 9000) {
   if (!M.calmo()) e.animate([{ opacity: 0, transform: 'translateY(-40px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.7,.3,1)' });
 }
 setInterval(async () => {
-  const r = rota().split('/')[0]; if (document.hidden || !S.loja || $('dialog') || !(equipe() || r === 'pedido')) return;
+  const r = rota().split('/')[0]; if (document.hidden || M.cobrindo() || !S.loja || $('dialog') || !(equipe() || r === 'pedido')) return;
   const antes = S.d.painel?.resumo.avisos ?? 0, foto = JSON.stringify([S.d.painel, S.d.pedido]);
   try { if (r === 'pedido') await BUSCA.pedido(); else if (!S.d.pag) await buscaPainel(); } catch { return; }
   if (['pedidos', 'pedido'].includes(r) && rota().startsWith(r) && foto !== JSON.stringify([S.d.painel, S.d.pedido])) pinta();
@@ -229,7 +229,7 @@ setInterval(async () => {
 // QR do bot: vale 20 segundos, então a tela confere a cada 3
 let olhandoBot = false;
 setInterval(async () => {
-  if (olhandoBot || document.hidden || rota() !== 'master' || !S.d.master || $('dialog')) return;
+  if (olhandoBot || document.hidden || M.cobrindo() || rota() !== 'master' || !S.d.master || $('dialog')) return;
   if (S.d.master.bot.estado === 'conectado' && Date.now() % 30000 > 3000) return;
   olhandoBot = true;
   try {
